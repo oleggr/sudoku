@@ -1,0 +1,29 @@
+# Запуск: podman compose up --build
+# UI: http://localhost:8080  ·  OpenAPI: http://localhost:8000/docs
+# При старом внешнем docker-compose см. также docker-compose.yaml (тот же состав сервисов).
+
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: sqlite:////data/sudoku.db
+      SESSION_SECRET: ${SESSION_SECRET:-compose-dev-change-me}
+      CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080,http://localhost:8000,http://127.0.0.1:8000
+    volumes:
+      - sudoku-db:/data
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+volumes:
+  sudoku-db:
