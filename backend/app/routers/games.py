@@ -43,6 +43,7 @@ def get_game(
         game = game_service.get_game_or_404(db, game_id, user.id)
     except LookupError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Игра не найдена")
+
     return GameStateResponse(**game_service.game_to_state(game))
 
 
@@ -55,13 +56,14 @@ def set_cell(
 ) -> SetCellResponse:
     try:
         game = game_service.get_game_or_404(db, game_id, user.id)
+        game = game_service.set_cell(db, game, payload.row, payload.col, payload.value)
     except LookupError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Игра не найдена")
-    try:
-        game = game_service.set_cell(db, game, payload.row, payload.col, payload.value)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
+
     st = game_service.game_to_state(game)
+
     return SetCellResponse(
         user_grid=st["user_grid"],
         errors_grid=st["errors_grid"],
@@ -78,13 +80,14 @@ def hint(
 ) -> HintResponse:
     try:
         game = game_service.get_game_or_404(db, game_id, user.id)
+        r, c, v = game_service.apply_hint(db, game)
     except LookupError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Игра не найдена")
-    try:
-        r, c, v = game_service.apply_hint(db, game)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
+
     st = game_service.game_to_state(game)
+    
     return HintResponse(
         row=r,
         col=c,
@@ -105,12 +108,12 @@ def finish(
 ) -> FinishGameResponse:
     try:
         game = game_service.get_game_or_404(db, game_id, user.id)
+        game = game_service.finish_game(db, game, payload.elapsed_seconds)
     except LookupError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Игра не найдена")
-    try:
-        game = game_service.finish_game(db, game, payload.elapsed_seconds)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
+                
     return FinishGameResponse(
         status=game.status,
         score=game.score,
