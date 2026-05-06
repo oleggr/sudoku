@@ -64,6 +64,7 @@ def set_cell(
     st = game_service.game_to_state(game)
     return SetCellResponse(
         user_grid=st["user_grid"],
+        errors_grid=st["errors_grid"],
         mistakes=st["mistakes"],
         status=st["status"],
     )
@@ -90,6 +91,7 @@ def hint(
         value=v,
         hints_used=st["hints_used"],
         user_grid=st["user_grid"],
+        errors_grid=st["errors_grid"],
         status=st["status"],
     )
 

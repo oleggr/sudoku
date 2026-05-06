@@ -61,13 +61,25 @@ def get_game_or_404(db: Session, game_id: int, user_id: int) -> Game:
 
 def game_to_state(game: Game) -> dict:
     puzzle = _load_int_grid(game.puzzle_json)
+    solution = _load_int_grid(game.solution_json)
     user_grid = _load_user_grid(game.user_grid_json)
+    errors_grid: list[list[bool]] = []
+    for r in range(9):
+        row_err: list[bool] = []
+        for c in range(9):
+            if puzzle[r][c] != 0:
+                row_err.append(False)
+                continue
+            v = user_grid[r][c]
+            row_err.append(v is not None and v != solution[r][c])
+        errors_grid.append(row_err)
     return {
         "id": game.id,
         "difficulty": game.difficulty,
         "status": game.status,
         "puzzle": puzzle,
         "user_grid": user_grid,
+        "errors_grid": errors_grid,
         "mistakes": game.mistakes,
         "hints_used": game.hints_used,
         "started_at": game.started_at,
@@ -97,6 +109,7 @@ def set_cell(db: Session, game: Game, row: int, col: int, value: int) -> Game:
         user_grid[row][col] = value
         game.user_grid_json = _dump_grid(user_grid)
     else:
+        user_grid[row][col] = value
         game.mistakes += 1
         game.user_grid_json = _dump_grid(user_grid)
         if game.mistakes >= 3:

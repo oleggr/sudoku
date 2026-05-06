@@ -225,7 +225,13 @@ export default function App() {
     setBanner(null);
     try {
       const res = await setCell(game.id, r, c, digit);
-      const merged = { ...game, user_grid: res.user_grid, mistakes: res.mistakes, status: res.status };
+      const merged = {
+        ...game,
+        user_grid: res.user_grid,
+        errors_grid: res.errors_grid,
+        mistakes: res.mistakes,
+        status: res.status,
+      };
       await finalizeState(merged);
       setPencilMarks((pm) => {
         const copy = pm.map((row) => row.slice());
@@ -254,7 +260,13 @@ export default function App() {
     setBusy(true);
     try {
       const res = await setCell(game.id, r, c, 0);
-      const merged = { ...game, user_grid: res.user_grid, mistakes: res.mistakes, status: res.status };
+      const merged = {
+        ...game,
+        user_grid: res.user_grid,
+        errors_grid: res.errors_grid,
+        mistakes: res.mistakes,
+        status: res.status,
+      };
       await finalizeState(merged);
     } catch (err) {
       setBanner({ type: "error", text: err.message || t("error.generic") });
@@ -412,6 +424,7 @@ export default function App() {
                     const c = i % 9;
                     const given = game.puzzle[r][c] !== 0;
                     const val = given ? game.puzzle[r][c] : game.user_grid[r][c];
+                    const wrong = !given && game.errors_grid?.[r]?.[c] === true;
                     const isSelected = selected && selected[0] === r && selected[1] === c;
                     const thickR = (c + 1) % 3 === 0 && c < 8;
                     const thickB = (r + 1) % 3 === 0 && r < 8;
@@ -426,6 +439,7 @@ export default function App() {
                     const cls = [
                       "cell",
                       given ? "given" : "user",
+                      wrong ? "wrong" : "",
                       axisRow ? "axis-row" : "",
                       axisCol ? "axis-col" : "",
                       sameDigit ? "same-digit" : "",
@@ -517,7 +531,7 @@ export default function App() {
           <ol>
             {leaderboard.map((row) => (
               <li key={row.user.id}>
-                {row.rank}. {row.user.username} — {row.weekly_score} {t("leaderboard.points")}
+                {row.user.username} — {row.weekly_score} {t("leaderboard.points")}
               </li>
             ))}
           </ol>

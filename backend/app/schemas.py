@@ -44,6 +44,7 @@ class GameStateResponse(BaseModel):
     status: GameStatus
     puzzle: List[List[int]]
     user_grid: List[List[Optional[int]]]
+    errors_grid: List[List[bool]]
     mistakes: int
     hints_used: int
     max_mistakes: Literal[3] = 3
@@ -59,6 +60,7 @@ class SetCellRequest(BaseModel):
 
 class SetCellResponse(BaseModel):
     user_grid: List[List[Optional[int]]]
+    errors_grid: List[List[bool]]
     mistakes: int
     status: GameStatus
 
@@ -69,6 +71,7 @@ class HintResponse(BaseModel):
     value: int
     hints_used: int
     user_grid: List[List[Optional[int]]]
+    errors_grid: List[List[bool]]
     status: GameStatus
 
 
